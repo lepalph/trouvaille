@@ -1,5 +1,5 @@
 {
-  "name": { "message": "Trouvaille" },
+  "name": { "message": "Trouvaille : chercher un mot dans une vidéo YouTube" },
   "description": { "message": "Cherchez un mot dans ce qui est dit dans une vidéo YouTube et allez directement au moment où il est prononcé." },
   "actionTitle": { "message": "Rechercher dans la vidéo" }
 }

@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
   "name": "__MSG_name__",
+  "short_name": "Trouvaille",
   "description": "__MSG_description__",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "default_locale": "fr",
   "icons": {
     "16": "icons/icon-16.png",
@@ -10,6 +11,12 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
+  "permissions": [
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*"
+  ],
   "background": {
     "service_worker": "src/background.js"
   },

@@ -16,6 +16,7 @@ const ctx = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 't
   headless: !process.env.HEADED,
   locale: 'fr-FR',
   viewport: { width: 1440, height: 900 },
+  permissions: ['clipboard-read', 'clipboard-write'],
   args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, '--disable-blink-features=AutomationControlled'],
 });
 // Bandeau cookies européen : déjà « refusé ».
@@ -34,7 +35,7 @@ async function step(name, fn) {
   }
 }
 
-const sel = (s) => page.locator('#trouvaille').locator(s); // Playwright traverse le Shadow DOM ouvert
+const sel = (s, o) => page.locator('#trouvaille').locator(s, o); // Playwright traverse le Shadow DOM ouvert
 const time = () => page.evaluate(() => document.querySelector('#movie_player video').currentTime);
 // Passe par le vrai chemin : service worker → bridge (monde isolé) → script de la page.
 const toggle = () =>
@@ -150,6 +151,136 @@ await step('navigation YouTube sans rechargement : la barre suit la nouvelle vid
     return t && t !== o && !/Lecture de la transcription|Loading/.test(t);
   }, old, { timeout: 15000 });
   if (shots) await page.screenshot({ path: join(shots, 'navigation.png') });
+});
+
+await step('Entrée part de la position de lecture, Maj+Entrée revient en arrière', async () => {
+  await openVideo('dQw4w9WgXcQ');
+  await toggle();
+  await page.evaluate(() => document.getElementById('movie_player').seekTo(100, true));
+  await page.waitForFunction(() => document.querySelector('#movie_player video').currentTime >= 99);
+  await sel('input').fill('give you up');
+  await sel('.item').first().waitFor({ timeout: 15000 });
+  await sel('input').press('Enter');
+  await page.waitForTimeout(800);
+  assert.ok((await time()) >= 95, 'currentTime = ' + (await time()));
+  const n = Number((await sel('.count').textContent()).split('/')[0]);
+  assert.ok(n > 1, 'passage n° ' + n);
+  await sel('input').press('Shift+Enter');
+  assert.equal(Number((await sel('.count').textContent()).split('/')[0]), n - 1);
+});
+
+await step('vidéo sans transcription : message clair, repères de la précédente retirés', async () => {
+  assert.equal(await page.locator('#trouvaille-markers').count(), 1);
+  // Changement de vidéo sans rechargement, comme le fait YouTube.
+  await page.evaluate((id) => {
+    document.getElementById('movie_player').loadVideoById(id);
+    history.pushState(null, '', '/watch?v=' + id);
+    document.dispatchEvent(new CustomEvent('yt-navigate-finish'));
+  }, 'LXb3EKWsInQ');
+  await sel('.status').filter({ hasText: "n'a pas de transcription" }).waitFor({ timeout: 15000 });
+  assert.equal(await page.locator('#trouvaille-markers').count(), 0);
+  assert.equal(await sel('.count').textContent(), '');
+});
+
+await step('vidéo anglaise sous-titrée en français : on cherche dans ce qui est dit', async () => {
+  await openVideo('eRsGyueVLvQ');
+  await toggle();
+  await sel('input').fill('gatekeepers');
+  await sel('.item').first().waitFor({ timeout: 15000 });
+});
+
+await step('langue : sous-titres français au choix, langue non fournie signalée', async () => {
+  await openVideo('eRsGyueVLvQ');
+  await toggle();
+  await sel('select').waitFor({ timeout: 15000 });
+  assert.match(await sel('select option').first().textContent(), /^Anglais \(langue parlée\)$/);
+  await sel('input').fill('chasseuse');
+  await sel('.status', { hasText: 'Aucun passage' }).waitFor();
+  await sel('select').selectOption('fr');
+  await sel('.item').first().waitFor({ timeout: 15000 });
+  await sel('select').selectOption('ku'); // piste listée, mais YouTube répond 400
+  await sel('.status', { hasText: 'ne fournit pas' }).waitFor({ timeout: 15000 });
+  assert.equal(await sel('.copy').isDisabled(), true);
+});
+
+await step('bouton du lecteur, copie de la transcription et du lien d’un passage', async () => {
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  await openVideo('dQw4w9WgXcQ');
+  await page.waitForSelector('#trouvaille-button', { state: 'attached', timeout: 10000 });
+  await page.evaluate(() => document.getElementById('trouvaille-button').click());
+  await sel('input').fill('strangers');
+  await sel('.item').first().waitFor({ timeout: 15000 });
+  await sel('.copy').click();
+  await sel('.copy', { hasText: 'Transcription copiée' }).waitFor();
+  assert.match(await clipboard(), /^Rick Astley.*\nhttps:\/\/youtu\.be\/dQw4w9WgXcQ\n\n\d+:\d\d .*\n[^]*strangers/);
+  await sel('.row').first().hover();
+  await sel('.link').first().click();
+  await sel('.live', { hasText: 'Lien copié' }).waitFor({ state: 'attached' });
+  assert.equal(await clipboard(), 'https://youtu.be/dQw4w9WgXcQ?t=18');
+  if (shots) await page.screenshot({ path: join(shots, 'copie.png') });
+  await page.evaluate(() => document.getElementById('trouvaille-button').click());
+  assert.equal(await page.locator('#trouvaille').isHidden(), true);
+  await toggle();
+});
+
+await step('YouTube déplace son lecteur pendant la saisie : le curseur revient dans la barre', async () => {
+  await sel('input').focus();
+  await page.evaluate(() => {
+    const player = document.getElementById('movie_player');
+    const box = document.createElement('div');
+    player.before(box);
+    box.append(player);
+    player.querySelector('video').dispatchEvent(new Event('playing'));
+    setTimeout(() => player.focus(), 60);
+  });
+  await page.waitForTimeout(600);
+  assert.equal(await page.evaluate(() => document.getElementById('trouvaille').shadowRoot.activeElement?.tagName), 'INPUT');
+});
+
+await step('mot mal orthographié : passages proches, annoncés comme tels', async () => {
+  await openVideo('dQw4w9WgXcQ');
+  await toggle();
+  await sel('input').fill('strengers');
+  await sel('.status', { hasText: 'Passages proches' }).waitFor({ timeout: 15000 });
+  assert.equal(await sel('.item mark').first().textContent(), 'strangers');
+  await sel('input').press('Enter');
+  await page.waitForTimeout(800);
+  assert.ok(Math.abs((await time()) - 18) < 3, 'currentTime = ' + (await time()));
+  if (shots) await page.screenshot({ path: join(shots, 'proches.png') });
+});
+
+await step('un passage par phrase : Entrée avance toujours', async () => {
+  await sel('input').fill('you');
+  const times = await sel('.item .time').allTextContents();
+  assert.ok(times.length > 5);
+  assert.equal(new Set(times).size, times.length);
+});
+
+await step('doublage changé en cours de lecture : la transcription suit', async () => {
+  await openVideo('0e3GPea1Tyg');
+  await toggle();
+  await sel('select').waitFor({ timeout: 15000 });
+  const spoken = () => sel('select option').first().textContent();
+  const before = await spoken();
+  const wanted = /^Français/.test(before) ? 'es' : 'fr';
+  await page.evaluate((l) => {
+    const p = document.getElementById('movie_player');
+    p.setAudioTrack(p.getAvailableAudioTracks().find((t) => (t.getLanguageInfo().getId?.() ?? t.getLanguageInfo().id).startsWith(l)));
+    p.playVideo();
+  }, wanted);
+  await page.waitForFunction((b) => {
+    const root = document.getElementById('trouvaille').shadowRoot;
+    return !root.querySelector('.foot').hidden && root.querySelector('option').textContent !== b;
+  }, before, { timeout: 15000 });
+  assert.match(await spoken(), wanted === 'fr' ? /^Français.*parlée/ : /^Espagnol.*parlée/);
+});
+
+await step('adresse /live/ : la barre fonctionne aussi', async () => {
+  await page.goto('https://www.youtube.com/live/dQw4w9WgXcQ', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelector('#movie_player video') && window.__trouvaille);
+  await toggle();
+  await sel('input').fill('strangers');
+  await sel('.item').first().waitFor({ timeout: 15000 });
 });
 
 await step('second message : la barre se ferme', async () => {
