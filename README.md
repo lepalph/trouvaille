@@ -6,7 +6,9 @@
 
 Search for a word spoken in a YouTube video, then jump to the moment it's said.
 
-Trouvaille reads the video's transcript, the one behind YouTube's "Show transcript" button. Search ignores case and accents, so "cafe" finds "Café". Every match is also marked in yellow on the progress bar.
+Trouvaille reads the video's transcript, the one behind YouTube's "Show transcript" button. Search ignores case and accents, so "cafe" finds "Café". When nothing matches exactly, it offers close matches: "strengers" finds "strangers", "ChatGPT" finds "chat GPT". Every match is also marked in yellow on the progress bar.
+
+<p align="center"><img src="docs/demo.gif" width="800" alt="Searching for a word in the player, jumping between matches, then copying the transcript"></p>
 
 ## Installation
 
@@ -33,7 +35,7 @@ The right folder is the one that directly contains `manifest.json`. On Windows, 
 
 In the file picker, select the folder without opening it, then confirm with "Select" (Mac) or "Select Folder" (Windows). On a Mac, ⌘ ⇧ G lets you paste a path.
 
-A "Trouvaille" card shows up in the list. Reload any YouTube tabs that were already open (⌘ R on a Mac, F5 on Windows).
+A "Trouvaille" card shows up in the list. It works right away, including in YouTube tabs that were already open.
 
 ### Troubleshooting
 
@@ -47,20 +49,22 @@ On a YouTube video page:
 
 | Action | Shortcut |
 |---|---|
-| Open or close search | ⌥ F on a Mac, Alt + Shift + F on Windows and Linux, or click the extension icon |
-| Next match | Enter or ↓ |
+| Open or close search | ⌥ F on a Mac, Alt + Shift + F on Windows and Linux, the magnifier in the player controls, or a click on the extension icon |
+| Next match, starting from where you are in the video | Enter or ↓ |
 | Previous match | Shift + Enter or ↑ |
 | Close | Esc |
 
-Clicking a snippet in the list also jumps to that moment. The interface is in English or French, depending on your browser's language.
+Clicking a snippet in the list also jumps to that moment. The link icon next to it copies a `youtu.be` link that starts there.
+
+At the bottom of the panel, you can pick another subtitle language and copy the whole transcript with its timestamps. The interface is in English or French, depending on your browser's language.
 
 ## Known limitations
 
 - The video needs a transcript. Most have one, thanks to YouTube's auto-generated captions.
-- Search covers the transcript YouTube offers by default. You can't pick another language yet.
+- By default, search covers the language spoken in the video, or the dubbed track you are listening to. YouTube doesn't provide the transcript for a few languages, such as Kurdish.
 - The jump lands on the second where the sentence starts, not on the exact word.
 - Trouvaille relies on an internal YouTube interface. If YouTube changes it, the extension may stop working until the next update.
-- Nothing is sent anywhere except YouTube, and nothing is stored.
+- Nothing is sent anywhere except YouTube, and nothing is stored ([privacy policy](PRIVACY.md)).
 
 ## Feedback
 
@@ -73,7 +77,7 @@ npm install
 npx playwright install chromium
 npm test        # search unit tests (node:test)
 npm run e2e     # extension loaded in Chromium, on real YouTube (HEADED=1 to watch, SHOTS=1 for screenshots)
-npm run zip     # trouvaille.zip for testers
+npm run zip     # trouvaille.zip (Chrome, Edge, Opera) and trouvaille-firefox.zip
 ```
 
 `src/search.js` holds the pure functions (parsing YouTube's response, indexing, searching) and `src/trouvaille.js` the bar injected into the player. Both run in the page's main world, which gives them access to `ytcfg` and the player API. `src/bridge.js` relays the icon click and the shortcut, and `src/background.js` is the service worker.
