@@ -27,3 +27,25 @@ jobs:
         with:
           name: trouvaille
           path: trouvaille.zip
+
+  # Le fichier que les gens téléchargent, extrait et chargé comme eux dans un vrai Windows.
+  windows:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install chromium
+      - uses: actions/download-artifact@v8
+        with:
+          name: trouvaille
+          path: paquet
+      - run: Expand-Archive paquet/trouvaille.zip -DestinationPath paquet/trouvaille
+      - run: npm run hors-ligne
+        env:
+          EXT: paquet/trouvaille
