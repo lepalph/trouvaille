@@ -5,7 +5,9 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "e2e": "node test/install.mjs && node test/e2e.mjs",
-    "zip": "node scripts/zip.mjs"
+    "hors-ligne": "node test/hors-ligne.mjs",
+    "zip": "node scripts/zip.mjs",
+    "site": "cp src/search.js icons/icon.svg site/ && npx vercel@latest deploy site --prod --yes --project trouvaille"
   },
   "type": "commonjs",
   "devDependencies": {

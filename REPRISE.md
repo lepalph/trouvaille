@@ -19,7 +19,7 @@ Ce qui marche :
 - la barre suit les changements de vidéo, que YouTube fait sans recharger la page ;
 - l'interface est en français ou en anglais, selon la langue du navigateur.
 
-Ce qui n'a pas été vérifié : le fonctionnement avec un compte YouTube connecté (les tests tournent déconnectés), le comportement dans un vrai Opera et sous Windows.
+Ce qui n'a pas été vérifié : le fonctionnement avec un compte YouTube connecté (les tests tournent déconnectés), le comportement dans un vrai Opera, et le vrai YouTube sous Windows (la CI y essaie l'extension sur une fausse page).
 
 ## Organisation du code
 
@@ -34,6 +34,7 @@ icons/                logo (SVG source et PNG)
 scripts/zip.mjs       paquets Chrome et Firefox
 test/search.test.js   tests unitaires (node:test)
 test/install.mjs      installation et mise à jour avec un onglet YouTube déjà ouvert
+test/hors-ligne.mjs   l'extension sur une fausse page YouTube, sans réseau ; lancé par la CI sous Windows
 test/e2e.mjs          test de bout en bout : extension chargée dans Chromium, sur le vrai YouTube
 ```
 
@@ -111,6 +112,7 @@ Le code est une WebExtension standard. Pour Safari, il faudrait Xcode complet po
 npm install
 npx playwright install chromium
 npm test                 # 15 tests unitaires de la recherche
+npm run hors-ligne       # l'extension dans Chromium, sans réseau (EXT=dossier pour un paquet extrait)
 SHOTS=1 npm run e2e      # installation, puis 20 étapes sur le vrai YouTube, captures dans test/shots/
 HEADED=1 npm run e2e     # même test, navigateur visible
 ```
@@ -122,6 +124,10 @@ Pièges du test de bout en bout :
 - le test dépend du réseau et de YouTube. Un échec peut donc venir d'un changement côté YouTube, et c'est précisément ce qu'on veut détecter.
 
 `test/fixture-panel.json` est une vraie réponse de `get_panel` (Rick Astley, « Never Gonna Give You Up »). Le test unitaire de lecture s'appuie dessus.
+
+## Site
+
+La page de présentation est dans `site/`, en ligne sur https://trouvaille-kohl.vercel.app (projet Vercel `trouvaille`). `npm run site` la redéploie. Sa démonstration utilise `src/search.js`, copié au moment du déploiement. Le bouton pointe vers le dernier `trouvaille.zip` des Releases ; seul le numéro de version, en bas de `site/index.html`, est à changer à la main.
 
 ## Publier une version
 

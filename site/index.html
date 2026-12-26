@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trouvaille : chercher un mot dit dans une vidéo YouTube</title>
+<meta name="description" content="Extension gratuite pour Chrome, Edge, Opera et Brave, sur Windows, Mac et Linux. Cherchez un mot dit dans une vidéo YouTube et allez au moment où il est prononcé.">
+<meta name="theme-color" content="#ffd60a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Trouvaille : quelqu’un l’a dit, retrouvez la seconde">
+<meta property="og:description" content="Cherchez un mot dit dans une vidéo YouTube et allez au moment où il est prononcé. Extension gratuite, sur Windows, Mac et Linux.">
+<meta property="og:image" content="https://trouvaille-kohl.vercel.app/partage.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="os.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" class="lu" aria-hidden="true">
+  <symbol id="logo" viewBox="8 8 112 112"><rect x="8" y="8" width="112" height="112" rx="28" fill="#1c1c1c"/><g fill="#ffd60a"><rect x="42" y="50" width="7" height="16" rx="3.5"/><rect x="53" y="41" width="7" height="34" rx="3.5"/><rect x="64" y="47" width="7" height="22" rx="3.5"/></g><circle cx="57" cy="58" r="28" fill="none" stroke="#f1f1f1" stroke-width="9"/><path d="M78 79l20 20" stroke="#f1f1f1" stroke-width="12" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="jaune">
+  <header class="cadre nav">
+    <a class="logo" href="#haut" id="haut"><svg aria-hidden="true"><use href="#logo"/></svg>Trouvaille</a>
+    <a href="#gestes">Comment ça marche</a>
+    <a href="#installer">Installer</a>
+    <a href="#prive">Vie privée</a>
+    <a href="#questions">Questions</a>
+  </header>
+</div>
+
+<main>
+<div class="jaune">
+  <div class="cadre">
+    <h1 class="titre"><span><span class="bande">Quelqu’un l’a dit.</span></span> <span><span class="bande">Retrouvez <em>la seconde.</em></span></span></h1>
+    <div class="accroche">
+      <p>Trouvaille cherche un mot dans ce qui est dit dans une vidéo YouTube, et vous emmène au moment où il est prononcé. C’est une extension gratuite pour votre navigateur.</p>
+      <div><a class="bouton" href="https://github.com/lepalph/trouvaille/releases/latest/download/trouvaille.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg><span>Télécharger pour <span data-pour="windows">Windows</span><span data-pour="mac">Mac</span><span data-pour="linux">Linux</span></span></a><small>Chrome, Edge, Opera, Brave et Arc<br><span id="mobile" hidden>À installer depuis un ordinateur</span></small></div>
+    </div>
+
+    <section class="app" aria-label="Démonstration : chercher dans une vidéo">
+      <div class="fenetre"><span class="feux" aria-hidden="true"><i></i><i></i><i></i></span><b>Mon levain, du premier au septième jour</b><small>Vidéo inventée pour la démo</small></div>
+      <div class="scene">
+        <div class="ecran"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Image de la vidéo : un bocal de levain"><rect width="160" height="90" fill="#2f62d9"/><rect y="68" width="160" height="22" fill="#1d3f9c"/>
+    <path d="M57 26q0-5 5-5h34q5 0 5 5v3q4 2 4 8v34q0 6-6 6H59q-6 0-6-6V37q0-6 4-8z" fill="#cfe0f7"/>
+    <path d="M56.500 43q6-4 12-1t12-1 11 1 10 0v28q0 4-4 4H60.500q-4 0-4-4z" fill="#f4e4c1"/>
+    <g fill="#dcc08d"><circle cx="65" cy="52" r="3"/><circle cx="79" cy="48" r="2"/><circle cx="91" cy="55" r="3.600"/><circle cx="74" cy="61" r="4"/><circle cx="86" cy="67" r="2.200"/><circle cx="63" cy="66" r="2"/></g>
+    <rect x="53" y="57" width="52" height="3" fill="#e2583e"/>
+    <rect x="58" y="7" width="44" height="7" rx="2" fill="#e2583e" transform="rotate(-13 80 10)"/>
+    <path d="M124 57c6-4 15 0 14 10-1 8-7 11-14 8-7 3-13 0-14-8-1-10 8-14 14-10z" fill="#e2583e"/><path d="M124 57q0-5 3-8" stroke="#4a2414" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M126 52q5-5 10-2-4 5-10 2z" fill="#7cc48d"/>
+    <path d="M14 74h27" stroke="#cfe0f7" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="40" cy="73.500" rx="7" ry="3.200" fill="#cfe0f7"/></svg><p class="soustitre" id="soustitre"></p></div>
+        <div class="panneau">
+          <div class="saisie"><label class="lu" for="q">Rechercher dans la vidéo</label><input id="q" type="search" value="ça sent" autocomplete="off" spellcheck="false" placeholder="Rechercher dans la vidéo"><span class="compte num" id="compte" role="status"></span>
+            <button class="rond" id="avant" aria-label="Passage précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button><button class="rond" id="apres" aria-label="Passage suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
+          <div class="liste" id="liste"></div>
+          <div class="bas"><span>Français (langue parlée)</span><button id="copier">Copier la transcription</button></div>
+        </div>
+      </div>
+      <div class="lecteur">
+        <button class="lire" id="lire" aria-label="Lire" aria-pressed="false"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l13-7.500z"/></svg><svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.500h4.500v15H6zM13.500 4.500H18v15h-4.500z"/></svg></button>
+        <output class="num" id="temps"></output>
+        <div class="piste" id="piste"><input type="range" min="0" step="1" id="tete" aria-label="Position dans la vidéo"></div>
+        <span class="num duree" id="duree"></span>
+      </div>
+    </section>
+    <div class="essais" id="essais"><span>Essayez aussi</span><button>farine</button><button>bocal</button><button>frigo</button><span>ou avec une faute :</span><button>levin</button><button>couver cle</button></div>
+  </div>
+</div>
+
+<section class="cadre gestes" id="gestes" aria-label="Comment ça marche">
+  <ol>
+    <li><h2><span class="bande">Ouvrez la vidéo.</span></h2><p>Sur YouTube, comme d’habitude. Trouvaille ajoute une loupe dans les boutons du lecteur.</p></li>
+    <li><h2><span class="bande">Cherchez le mot.</span></h2><p>Cliquez sur la loupe, ou faites <span data-pour="windows linux"><kbd>Alt</kbd> + <kbd>Maj</kbd> + <kbd>F</kbd></span><span data-pour="mac"><kbd>Option</kbd> + <kbd>F</kbd></span>. Chaque passage s’affiche avec sa minute, et se marque en jaune sur la barre de lecture.</p></li>
+    <li><h2><span class="bande">Vous y êtes.</span></h2><p>Cliquez sur le passage : la vidéo saute au début de la phrase. <kbd>Entrée</kbd> va au suivant.</p></li>
+  </ol>
+</section>
+
+<section class="proches" id="proches">
+  <div class="cadre">
+    <header><h2><span>Les sous-titres écorchent les mots.</span> <span>Vous aussi, parfois.</span></h2><p>Majuscules et accents ne comptent pas. Et si aucun passage n’est exact, Trouvaille propose les plus proches.</p></header>
+    <table class="paires"><thead><tr><th scope="col">Vous tapez</th><th scope="col">Trouvaille retrouve</th></tr></thead>
+      <tbody><tr><td>cafe</td><td><mark>Café</mark></td></tr><tr><td>ChatGPT</td><td><mark>chat GPT</mark></td></tr><tr><td>strengers</td><td><mark>strangers</mark></td></tr></tbody></table>
+    <dl class="aussi">
+      <div><dt>Copier toute la transcription</dt><dd>Avec ses minutages, pour vos notes ou vos citations.</dd></div>
+      <div><dt>Partager un passage</dt><dd>Un clic copie un lien qui démarre la vidéo à cet endroit.</dd></div>
+      <div><dt>Changer de langue</dt><dd>La recherche suit la langue parlée ou le doublage que vous écoutez. Un menu permet d’en choisir une autre.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="nuit" id="prive">
+  <div class="cadre">
+    <h2>Ce que vous cherchez ne regarde que vous.</h2>
+    <div class="partage">
+      <div class="navigateur"><div class="feux" aria-hidden="true"><i></i><i></i><i></i></div><div><h3>Reste dans votre navigateur</h3><ul><li><span class="bande">Les mots que vous tapez</span></li><li><span class="bande">Les passages trouvés</span></li></ul></div></div>
+      <div class="dehors"><h3>Ce qui passe par YouTube</h3><p>Trouvaille lui demande la transcription de la vidéo ouverte, sans vos cookies : la demande n’est pas rattachée à votre compte.</p><p>Il n’y a ni serveur, ni inscription, ni publicité, ni mesure d’audience. <a href="https://github.com/lepalph/trouvaille/blob/main/PRIVACY.md">Politique de confidentialité</a></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cadre installer" id="installer">
+  <header><h2>Installer en deux minutes</h2><div class="mots" id="os" role="group" aria-label="Votre ordinateur"><button data-choix="windows" aria-pressed="true">Windows</button><button data-choix="mac" aria-pressed="false">Mac</button><button data-choix="linux" aria-pressed="false">Linux</button></div></header>
+  <ol class="etapes">
+    <li><h3>Téléchargez le fichier</h3><div><p><a href="https://github.com/lepalph/trouvaille/releases/latest/download/trouvaille.zip">trouvaille.zip</a> (28 Ko). C’est le même pour tous les ordinateurs.</p></div></li>
+    <li><h3>Sortez le dossier du fichier</h3><div>
+      <p data-pour="windows">Faites un clic droit sur le fichier, puis « Extraire tout… » et « Extraire ». Si vous trouvez un dossier <b>trouvaille</b> dans un autre, gardez celui de l’intérieur.</p>
+      <p data-pour="mac">Faites un double-clic sur le fichier.</p>
+      <p data-pour="linux">Faites un clic droit sur le fichier, puis « Extraire ici ».</p>
+      <p>Rangez ce dossier là où il restera, dans Documents par exemple. Le navigateur s’en sert à chaque démarrage.</p></div></li>
+    <li><h3>Activez le mode développeur</h3><div><p>Copiez l’adresse qui correspond à votre navigateur, collez-la dans la barre d’adresse, puis activez « Mode développeur ».</p><div class="adresses" id="adresses"><button class="adresse" data-copie="chrome://extensions">Chrome, Brave, Arc</button><button class="adresse" data-copie="edge://extensions">Edge</button><button class="adresse" data-copie="opera://extensions">Opera</button></div><p class="lu" role="status" id="copie"></p></div></li>
+    <li><h3>Choisissez le dossier</h3><div><p>Cliquez sur « Charger l’extension non empaquetée », puis sélectionnez le dossier qui contient <b>manifest.json</b>. C’est prêt, même dans les onglets YouTube déjà ouverts.</p></div></li>
+  </ol>
+  <p class="apres">Au démarrage, Chrome peut proposer de désactiver les extensions en mode développeur. Fermez ce message avec la croix : il s’affiche pour toute extension installée en dehors de son magasin.</p>
+</section>
+
+<section class="cadre questions" id="questions">
+  <h2>Avant de l’installer</h2>
+  <div>
+    <details open><summary>Pourquoi n’est-elle pas dans le Chrome Web Store ?</summary><p>Elle n’y est pas encore publiée. En attendant, l’installation se fait à la main, avec les quatre étapes ci-dessus.</p></details>
+    <details><summary>Et si une vidéo n’a pas de sous-titres ?</summary><p>Trouvaille ne pourra rien y trouver : elle lit la transcription de YouTube, elle n’écoute pas le son. La plupart des vidéos en ont une, grâce aux sous-titres automatiques.</p></details>
+    <details><summary>Est-ce qu’elle cherche dans toute une chaîne ?</summary><p>Non. Elle cherche dans la vidéo que vous regardez.</p></details>
+    <details><summary>Ça marche avec Firefox, Safari ou un téléphone ?</summary><p>Firefox n’accepte pas encore Trouvaille de façon durable, car le paquet n’est pas signé par Mozilla. Il n’y a pas de version pour Safari ni pour téléphone.</p></details>
+    <details><summary>Est-ce vraiment gratuit ?</summary><p>Oui. Le code est libre (licence MIT) et <a href="https://github.com/lepalph/trouvaille">visible sur GitHub</a>.</p></details>
+    <details><summary>Quelque chose ne marche pas, que faire ?</summary><p><a href="https://github.com/lepalph/trouvaille/issues">Décrivez le problème sur GitHub</a>, avec le lien de la vidéo et le mot cherché. Si YouTube change son site, l’extension peut s’arrêter jusqu’à la mise à jour suivante.</p></details>
+  </div>
+</section>
+
+<section class="jaune fin" id="telecharger">
+  <div class="cadre">
+    <h2 class="titre"><span><span class="bande">C’était à</span></span> <span><span class="bande">quel moment, <em>déjà ?</em></span></span></h2>
+    <div class="suite"><a class="bouton" href="https://github.com/lepalph/trouvaille/releases/latest/download/trouvaille.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg><span>Télécharger pour <span data-pour="windows">Windows</span><span data-pour="mac">Mac</span><span data-pour="linux">Linux</span></span></a><p>Version 0.2.0, gratuite. <a href="#installer">Voir les étapes d’installation</a></p></div>
+  </div>
+</section>
+</main>
+
+<footer class="pied"><div class="cadre"><p>Trouvaille</p><a href="https://github.com/lepalph/trouvaille">Code source</a><a href="https://github.com/lepalph/trouvaille/issues">Signaler un problème</a><a href="https://github.com/lepalph/trouvaille/blob/main/PRIVACY.md">Confidentialité</a><p>Projet indépendant, sans lien avec YouTube ni Google. YouTube est une marque de Google LLC.</p></div></footer>
+
+<script src="search.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
