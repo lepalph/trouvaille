@@ -95,6 +95,7 @@ h2{font-size:var(--grand);font-weight:700;line-height:1.08;letter-spacing:-.025e
 .essais button:hover{text-decoration-thickness:4px}
 .accroche div{display:grid;gap:.6rem;justify-items:center}
 .accroche small{font-size:.9375rem;text-align:center}
+.depot{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-weight:700}
 
 /* Trois gestes */
 .gestes{padding-block:clamp(4rem,9vw,8rem)}
